@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAJNIKANTH RED KIT - AI Powered Cyber Security</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="sidebar">
+        <div class="logo-area">
+            <div class="logo-text" style="font-size: 6px; line-height: 1; margin-bottom: 15px; color: var(--neon-blue); font-weight: bold; text-align: left; padding-left: 10px;">
+________________________
+    `'-.,________,,..-  ___ \________
+       > `'-.,_____,,.-`<_>\ )__     `\
+         >            `'-._    _)____  \
+          >          _.-'`  _______  `\ |
+           >   _,,..--'''```       `'-.\|
+          >-'``                        `'
+            </div>
+            <div class="logo-text" style="font-size: 8px;">
+    _______  _______  _______  _______ 
+   |  _    ||       ||       ||       |
+   | |_|   ||   _   ||  _____||  _____|
+   |       ||  | |  || |_____ | |_____ 
+   |  _   | |  |_|  ||_____  ||_____  |
+   | |_|   ||       | _____| | _____| |
+   |_______||_______||_______||_______|
+            </div>
+            <h4 style="color: var(--neon-blue); margin-top: 10px; letter-spacing: 5px; font-weight: 900; text-shadow: 0 0 10px var(--neon-blue);">EAGLE BOSS EDITION</h4>
+        </div>
+        <nav>
+            <a href="javascript:void(0)" class="nav-link active" onclick="showTab('dashboard')"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+            <a href="javascript:void(0)" class="nav-link" onclick="showTab('recon')"><i class="fa-solid fa-shield-halved"></i> Reconnaissance</a>
+            <a href="javascript:void(0)" class="nav-link" onclick="showTab('exploitation')"><i class="fa-solid fa-skull-crossbones"></i> Exploitation</a>
+            <a href="javascript:void(0)" class="nav-link" onclick="showTab('ai-agent')"><i class="fa-solid fa-robot"></i> AI Agent</a>
+            <a href="javascript:void(0)" class="nav-link" onclick="showTab('settings')"><i class="fa-solid fa-gear"></i> Settings</a>
+        </nav>
+        <div style="position: absolute; bottom: 210px; padding: 20px; width: 100%;">
+            <div class="status-indicator status-online"></div> System Online
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="container-fluid">
+            <!-- FLASH MESSAGES -->
+            <div class="row">
+                <div class="col-12">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                      {% if messages %}
+                        {% for category, message in messages %}
+                          <div class="card" style="border-color: var(--{% if category=='danger' %}accent{% else %}secondary{% endif %}-color); background: rgba(0,0,0,0.5);">
+                            <div class="card-body" style="color: var(--{% if category=='danger' %}accent{% else %}neon-green{% endif %}-color);">
+                                <i class="fa-solid fa-circle-info"></i> {{ message }}
+                            </div>
+                          </div>
+                        {% endfor %}
+                      {% endif %}
+                    {% endwith %}
+                </div>
+            </div>
+
+            <!-- DASHBOARD TAB -->
+            <div id="dashboard-section" class="tab-content">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">Target Configuration</div>
+                            <div class="card-body">
+                                <form method="post" action="{{ url_for('index') }}">
+                                    <div class="form-group">
+                                        <label>Target IP or URL</label>
+                                        <input type="text" name="target" required value="{{ session.get('target', '') }}" placeholder="e.g., 192.168.1.1 or example.com">
+                                    </div>
+                                    <button type="submit" name="action" value="validate" class="btn-cyber">Set Target & Initialize</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-header">Host System Monitor</div>
+                            <div class="card-body">
+                                <div class="metric-label">
+                                    <span><i class="fa-solid fa-microchip"></i> CPU Usage</span>
+                                    <span id="cpu-val">0%</span>
+                                </div>
+                                <div class="progress">
+                                    <div id="cpu-bar" class="progress-bar" style="width: 0%"></div>
+                                </div>
+
+                                <div class="metric-label">
+                                    <span><i class="fa-solid fa-memory"></i> Memory Usage</span>
+                                    <span id="mem-val">0%</span>
+                                </div>
+                                <div class="progress">
+                                    <div id="mem-bar" class="progress-bar" style="width: 0%; background-color: var(--neon-green); box-shadow: 0 0 10px var(--neon-green);"></div>
+                                </div>
+
+                                <div class="metric-label">
+                                    <span><i class="fa-solid fa-hard-drive"></i> Disk Usage</span>
+                                    <span id="disk-val">0%</span>
+                                </div>
+                                <div class="progress">
+                                    <div id="disk-bar" class="progress-bar" style="width: 0%; background-color: var(--accent-color); box-shadow: 0 0 10px var(--accent-color);"></div>
+                                </div>
+                                <p style="font-size: 11px; margin-top: 10px; color: #888;">
+                                    <i class="fa-solid fa-power-off"></i> Last Boot: <span id="boot-time">Loading...</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Eagle Boss Toolset</div>
+                    <div class="card-body">
+                        <form method="post" action="{{ url_for('run_tool') }}" id="tool-form">
+                            <div class="tool-grid">
+                                {% for tool in tools %}
+                                <div class="card tool-card" onclick="selectTool('{{ tool }}')">
+                                    <div class="tool-icon">
+                                        <i class="fa-solid {% if 'nmap' in tool %}fa-magnifying-glass{% elif 'sql' in tool %}fa-database{% elif 'nikto' in tool %}fa-bug{% elif 'metasploit' in tool %}fa-biohazard{% else %}fa-screwdriver-wrench{% endif %}"></i>
+                                    </div>
+                                    <div style="font-weight: bold;">{{ tool|replace('_tool', '')|upper }}</div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <input type="hidden" name="tool" id="selected-tool">
+                            <button type="submit" class="btn-cyber btn-cyber-success" style="margin-top: 20px;">Launch Selected Module</button>
+                        </form>
+                    </div>
+                </div>
+
+                {% if tool_output %}
+                <div class="card">
+                    <div class="card-header">Last Tool Execution Result</div>
+                    <div class="card-body">
+                        <pre style="background: black; padding: 15px; color: var(--neon-green); border-radius: 4px; max-height: 400px; overflow: auto;">{{ tool_output }}</pre>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- RECON TAB -->
+            <div id="recon-section" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">Reconnaissance Modules</div>
+                    <div class="card-body">
+                        <p>Specialized tools for information gathering and network mapping.</p>
+                        <div class="tool-grid">
+                            {% for tool in tools %}
+                                {% if 'nmap' in tool or 'whois' in tool or 'whatweb' in tool or 'gobuster' in tool %}
+                                <div class="card tool-card" onclick="selectTool('{{ tool }}')">
+                                    <div class="tool-icon">
+                                        <i class="fa-solid {% if 'nmap' in tool %}fa-magnifying-glass{% elif 'whois' in tool %}fa-id-card{% elif 'whatweb' in tool %}fa-globe{% else %}fa-folder-tree{% endif %}"></i>
+                                    </div>
+                                    <div style="font-weight: bold;">{{ tool|replace('_tool', '')|upper }}</div>
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EXPLOITATION TAB -->
+            <div id="exploitation-section" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">Exploitation Modules</div>
+                    <div class="card-body">
+                        <p>Advanced tools for vulnerability exploitation and penetration testing.</p>
+                        <div class="tool-grid">
+                            {% for tool in tools %}
+                                {% if 'sql' in tool or 'metasploit' in tool or 'john' in tool or 'nikto' in tool %}
+                                <div class="card tool-card" onclick="selectTool('{{ tool }}')">
+                                    <div class="tool-icon">
+                                        <i class="fa-solid {% if 'sql' in tool %}fa-database{% elif 'metasploit' in tool %}fa-biohazard{% elif 'john' in tool %}fa-key{% else %}fa-bug{% endif %}"></i>
+                                    </div>
+                                    <div style="font-weight: bold;">{{ tool|replace('_tool', '')|upper }}</div>
+                                </div>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI AGENT TAB -->
+            <div id="ai-agent-section" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">AI Autonomous Agent</div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label>Mission Objective</label>
+                            <textarea id="ai-objective" class="form-control" style="background: var(--bg-color); color: var(--text-color); border: 1px solid var(--border-color);" rows="3" placeholder="Describe the mission, e.g., 'Scan the target for SQL injection vulnerabilities and report back.'"></textarea>
+                        </div>
+                        <button onclick="runAIObjective()" class="btn-cyber btn-cyber-success">Initialize AI Mission</button>
+                        
+                        <div id="ai-results" style="margin-top: 20px; display: none;">
+                            <h5 style="color: var(--neon-blue);">Mission Status: <span id="ai-status">Executing...</span></h5>
+                            <div id="ai-output" style="background: black; padding: 15px; color: var(--neon-green); border-radius: 4px; max-height: 400px; overflow: auto; font-family: monospace;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SETTINGS TAB -->
+            <div id="settings-section" class="tab-content" style="display: none;">
+                <div class="card">
+                    <div class="card-header">System Settings</div>
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label>API Key (Gemini)</label>
+                            <input type="password" placeholder="Enter your Gemini API key" class="form-control" style="background: var(--bg-color); color: var(--text-color); border: 1px solid var(--border-color);">
+                        </div>
+                        <div class="form-group">
+                            <label>Logging Level</label>
+                            <select class="form-control" style="background: var(--bg-color); color: var(--text-color); border: 1px solid var(--border-color);">
+                                <option>INFO</option>
+                                <option>DEBUG</option>
+                                <option>WARNING</option>
+                                <option>ERROR</option>
+                            </select>
+                        </div>
+                        <button class="btn-cyber">Save Configuration</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="log-viewer" id="log-viewer">
+        <div style="position: sticky; top: 0; background: var(--log-bg); padding-bottom: 5px; border-bottom: 1px solid #333; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center;">
+            <span><i class="fa-solid fa-terminal"></i> LIVE SYSTEM MONITORING</span>
+            <button onclick="clearLogContainer()" style="background: none; border: none; color: #888; cursor: pointer; font-size: 10px;"><i class="fa-solid fa-trash-can"></i> CLEAR</button>
+        </div>
+        <div id="log-container">
+            <!-- Logs will appear here -->
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabId) {
+            // Hide all sections
+            document.querySelectorAll('.tab-content').forEach(section => {
+                section.style.display = 'none';
+            });
+            // Show selected section
+            document.getElementById(tabId + '-section').style.display = 'block';
+            
+            // Update nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.textContent.toLowerCase().includes(tabId.replace('-', ' '))) {
+                    link.classList.add('active');
+                }
+            });
+
+            // Special handling for active class since text might not match perfectly
+            const links = document.querySelectorAll('.nav-link');
+            links.forEach(link => {
+                link.classList.remove('active');
+            });
+            event.currentTarget.classList.add('active');
+        }
+
+        function selectTool(toolName) {
+            document.getElementById('selected-tool').value = toolName;
+            document.querySelectorAll('.tool-card').forEach(c => c.style.borderColor = 'var(--border-color)');
+            // Find the card and highlight it
+            const cards = document.querySelectorAll('.tool-card');
+            cards.forEach(card => {
+                if (card.textContent.trim().toLowerCase() === toolName.replace('_tool', '').toLowerCase()) {
+                    card.style.borderColor = 'var(--neon-blue)';
+                    card.style.boxShadow = '0 0 15px rgba(0, 243, 255, 0.3)';
+                }
+            });
+            
+            // If called from click event
+            if (event && event.currentTarget && event.currentTarget.classList.contains('tool-card')) {
+                event.currentTarget.style.borderColor = 'var(--neon-blue)';
+                event.currentTarget.style.boxShadow = '0 0 15px rgba(0, 243, 255, 0.3)';
+            }
+        }
+
+        async function runAIObjective() {
+            const objective = document.getElementById('ai-objective').value;
+            if (!objective) return alert('Please enter an objective');
+
+            const resultsDiv = document.getElementById('ai-results');
+            const outputDiv = document.getElementById('ai-output');
+            const statusSpan = document.getElementById('ai-status');
+
+            resultsDiv.style.display = 'block';
+            outputDiv.textContent = 'Mission initialized... planning steps...';
+            statusSpan.textContent = 'Executing...';
+
+            try {
+                const response = await fetch('/run_ai_objective', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ objective: objective })
+                });
+                const data = await response.json();
+                
+                outputDiv.textContent = JSON.stringify(data, null, 2);
+                statusSpan.textContent = data.status.toUpperCase();
+                if (data.status === 'completed') {
+                    statusSpan.style.color = 'var(--neon-green)';
+                } else {
+                    statusSpan.style.color = 'var(--accent-color)';
+                }
+            } catch (error) {
+                outputDiv.textContent = 'Error: ' + error.message;
+                statusSpan.textContent = 'FAILED';
+                statusSpan.style.color = 'red';
+            }
+        }
+
+        async function clearLogContainer() {
+            try {
+                await fetch('/clear_logs', { method: 'POST' });
+                document.getElementById('log-container').innerHTML = '';
+            } catch (error) {
+                console.error('Error clearing logs:', error);
+            }
+        }
+
+        async function fetchLogs() {
+            try {
+                const response = await fetch('/logs');
+                const data = await response.json();
+                const container = document.getElementById('log-container');
+                
+                // Only update if we have new logs to avoid flickering
+                const currentLogs = container.innerText;
+                const newLogs = data.logs.join('\n');
+                
+                if (currentLogs !== newLogs) {
+                    container.innerHTML = '';
+                    data.logs.forEach(log => {
+                        const div = document.createElement('div');
+                        div.className = 'log-entry';
+                        div.textContent = log;
+                        container.appendChild(div);
+                    });
+                    const viewer = document.getElementById('log-viewer');
+                    viewer.scrollTop = viewer.scrollHeight;
+                }
+            } catch (error) {
+                console.error('Error fetching logs:', error);
+            }
+        }
+
+        setInterval(fetchLogs, 2000);
+        fetchLogs();
+
+        async function updateSystemStats() {
+            try {
+                const response = await fetch('/system_stats');
+                const data = await response.json();
+                
+                document.getElementById('cpu-val').textContent = data.cpu + '%';
+                document.getElementById('cpu-bar').style.width = data.cpu + '%';
+                
+                document.getElementById('mem-val').textContent = data.memory + '%';
+                document.getElementById('mem-bar').style.width = data.memory + '%';
+                
+                document.getElementById('disk-val').textContent = data.disk + '%';
+                document.getElementById('disk-bar').style.width = data.disk + '%';
+                
+                document.getElementById('boot-time').textContent = data.boot_time;
+            } catch (error) {
+                console.error('Error fetching system stats:', error);
+            }
+        }
+
+        setInterval(updateSystemStats, 3000);
+        updateSystemStats();
+    </script>
+</body>
+</html>
